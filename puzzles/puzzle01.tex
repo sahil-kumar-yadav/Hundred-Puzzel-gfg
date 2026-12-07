@@ -1,0 +1,167 @@
+\puzzle{Pay an Employee Using a Gold Rod of 7 Units}
+
+\begin{questionbox}
+An employee works for 7 days. The employer has one gold rod of length 7 units.
+The employee's total gold must \textbf{increase by 1 unit every day}
+(1 on day 1, 2 on day 2, \dots, 7 on day 7).
+The employer may make \textbf{at most 2 cuts} in the rod.
+\end{questionbox}
+
+\paragraph{Rule of the game.}
+The employer \emph{may take back} gold already given, and replace it with other pieces.
+What counts is the employee's \textbf{total} at the end of each day.
+
+%------------------------------------------------------------
+\section{Step 1: Make the two cuts}
+
+\begin{center}
+\begin{tikzpicture}[x=1.2cm,y=1cm,
+  piece/.style={draw=black,line width=0.8pt,minimum height=1cm,anchor=west,font=\bfseries}]
+  % original rod
+  \node[anchor=east] at (-0.3,1.8) {Before};
+  \node[piece,fill=gold2!70,minimum width=7*1.2cm] at (0,1.8) {7};
+  % cut marks
+  \foreach \x in {1,3}{
+    \draw[cutred,dashed,very thick] (\x,1.1) -- (\x,0.35);
+    \node[cutred] at (\x,0.15) {\large $\times$};
+  }
+  \node[cutred,font=\small] at (1,-0.25) {cut 1};
+  \node[cutred,font=\small] at (3,-0.25) {cut 2};
+  % pieces after cut
+  \node[anchor=east] at (-0.3,-1.3) {After};
+  \node[piece,fill=gold1,minimum width=1*1.2cm] at (0,-1.3)   {1};
+  \node[piece,fill=gold2,minimum width=2*1.2cm] at (1.15,-1.3) {2};
+  \node[piece,fill=gold4,minimum width=4*1.2cm] at (3.3,-1.3)  {4};
+  % size brace
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror}] (0,-1.95) -- (8.7,-1.95)
+       node[midway,below=6pt]{$1+2+4=7$ units};
+\end{tikzpicture}
+\end{center}
+
+Cut at distance $1$ and at distance $3$ from the left end. We get pieces $1,\,2,\,4$.
+
+%------------------------------------------------------------
+\Needspace{14cm}
+\section{Step 2: Pay day by day}
+
+\textbf{How to read the picture.} Three slots show the pieces $1\,|\,2\,|\,4$.
+\textcolor{gold4}{\textbf{Coloured}} slot = employee holds it.
+\textcolor{ownercol}{\textbf{Grey}} slot = still with employer.
+
+\newcommand{\slot}[4]{% x-left, width, held(1/0), colour
+  \ifnum#3=1
+    \filldraw[fill=#4,draw=black,line width=0.8pt] (#1,0) rectangle ++(#2,0.7);
+  \else
+    \filldraw[fill=ownercol!15,draw=ownercol,dashed] (#1,0) rectangle ++(#2,0.7);
+  \fi}
+
+% \dayrow{day}{b1}{b2}{b4}{action}
+\newcommand{\dayrow}[5]{%
+  \begin{scope}[shift={(0,-#1*1.05)}]
+    \node[anchor=east,font=\bfseries] at (-0.2,0.35) {Day #1};
+    \begin{scope}[xscale=0.9]
+      \slot{0}{1}{#2}{gold1}
+      \slot{1}{2}{#3}{gold2}
+      \slot{3}{4}{#4}{gold4}
+    \end{scope}
+    \node[font=\small\ttfamily] at (7.1,0.35) {#4#3#2};
+    \node[font=\bfseries,empcol] at (8.3,0.35) {#1};
+    \node[anchor=west,font=\small] at (9.0,0.35) {#5};
+  \end{scope}}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % column headings
+  \node[font=\small\bfseries] at (3.15,0.55) {Employee holds};
+  \node[font=\small\bfseries] at (7.1,0.55) {binary};
+  \node[font=\small\bfseries,empcol] at (8.3,0.55) {total};
+  \node[anchor=west,font=\small\bfseries] at (9.0,0.55) {Employer's action};
+  \dayrow{1}{1}{0}{0}{give \textbf{1}}
+  \dayrow{2}{0}{1}{0}{take 1, give \textbf{2}}
+  \dayrow{3}{1}{1}{0}{give \textbf{1}}
+  \dayrow{4}{0}{0}{1}{take 1+2, give \textbf{4}}
+  \dayrow{5}{1}{0}{1}{give \textbf{1}}
+  \dayrow{6}{0}{1}{1}{take 1, give \textbf{2}}
+  \dayrow{7}{1}{1}{1}{give \textbf{1}}
+\end{tikzpicture}
+\end{center}
+
+%------------------------------------------------------------
+\section{Step 3: The two exchange days}
+
+On day 2 and day 4 the employer swaps small pieces for a bigger one.
+The employee's total still goes up by exactly 1.
+
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,minimum width=3.2cm,minimum height=1.5cm,align=center,thick},
+  gp/.style={draw=black,minimum height=0.55cm,font=\bfseries\small,inner sep=2pt}]
+  % ---- Day 2
+  \node[font=\bfseries] at (2.4,2.6) {Day 2: total $1\to 2$};
+  \node[box,draw=empcol] (e2) at (0,0) {};
+  \node[font=\scriptsize,empcol] at (0,1.05) {Employee};
+  \node[gp,fill=gold1] at (0,0) {1};
+  \node[box,draw=ownercol] (o2) at (4.8,0) {};
+  \node[font=\scriptsize,ownercol] at (4.8,1.05) {Employer};
+  \node[gp,fill=gold2,minimum width=0.9cm] (g2) at (4.8,0) {2};
+  \draw[-{Stealth},thick,cutred] (e2.north east)++(0,-0.25) to[bend left=18] node[above,font=\scriptsize]{gives 1} ($(o2.north west)+(0,-0.25)$);
+  \draw[-{Stealth},thick,okgreen] ($(o2.south west)+(0,0.25)$) to[bend left=18] node[below,font=\scriptsize]{gives 2} ($(e2.south east)+(0,0.25)$);
+
+  % ---- Day 4
+  \begin{scope}[xshift=9.2cm]
+  \node[font=\bfseries] at (2.4,2.6) {Day 4: total $3\to 4$};
+  \node[box,draw=empcol] (e4) at (0,0) {};
+  \node[font=\scriptsize,empcol] at (0,1.05) {Employee};
+  \node[gp,fill=gold1] at (-0.45,0) {1};
+  \node[gp,fill=gold2,minimum width=0.9cm] at (0.35,0) {2};
+  \node[box,draw=ownercol] (o4) at (4.8,0) {};
+  \node[font=\scriptsize,ownercol] at (4.8,1.05) {Employer};
+  \node[gp,fill=gold4,minimum width=1.5cm] at (4.8,0) {4};
+  \draw[-{Stealth},thick,cutred] (e4.north east)++(0,-0.25) to[bend left=18] node[above,font=\scriptsize]{gives 1+2} ($(o4.north west)+(0,-0.25)$);
+  \draw[-{Stealth},thick,okgreen] ($(o4.south west)+(0,0.25)$) to[bend left=18] node[below,font=\scriptsize]{gives 4} ($(e4.south east)+(0,0.25)$);
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+%------------------------------------------------------------
+\section{Why it works: binary numbers}
+
+The pieces are $2^0,\,2^1,\,2^2$. Every number from $1$ to $7$ is a sum of
+\emph{different} powers of $2$ (its binary form). Day $d$ simply makes the employee hold
+the pieces that match the 1-bits of $d$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  cell/.style={draw,minimum width=1.1cm,minimum height=0.7cm,font=\small}]
+  \node[cell,fill=gold4!60] at (0,0) {4};
+  \node[cell,fill=gold2!60] at (1.1,0) {2};
+  \node[cell,fill=gold1!60] at (2.2,0) {1};
+  \node[font=\small\bfseries,anchor=east] at (-0.8,0) {piece};
+  \foreach \d/\a/\b/\c [count=\i from 1] in {1/0/0/1,2/0/1/0,3/0/1/1,4/1/0/0,5/1/0/1,6/1/1/0,7/1/1/1}{
+    \node[cell] at (0,-\i*0.8) {\a};
+    \node[cell] at (1.1,-\i*0.8) {\b};
+    \node[cell] at (2.2,-\i*0.8) {\c};
+    \node[anchor=west,font=\small] at (3.0,-\i*0.8) {$= \d$};
+  }
+  \foreach \i in {1,...,7}{\node[font=\small\bfseries,anchor=east] at (-0.8,-\i*0.8) {day \i};}
+\end{tikzpicture}
+\end{center}
+
+\section{Sanity checks}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Total gold:} $1+2+4=7$ units, equal to the rod. Check passed.
+  \item \textbf{Each daily total:} read from the table, $1,2,3,4,5,6,7$. Check passed.
+  \item \textbf{Why not fewer cuts?} One cut gives 2 pieces $a,b$.
+        They can only make the totals $a,\ b,\ a+b$, which is 3 different values, but we need 7.
+        So we need at least 3 pieces, i.e.\ 2 cuts. Check passed.
+\end{itemize}
+
+\begin{keybox}
+Cut the rod into \textbf{1, 2, 4}. Give or swap pieces so the employee holds the
+binary form of the day number. \textbf{Answer: 2 cuts, pieces 1, 2, 4.}
+\end{keybox}
+
+\begin{insightbox}
+General rule: $k$ cuts give $k+1$ pieces $1,2,4,\dots,2^{k}$.
+They can pay every total from $1$ to $2^{k+1}-1$. For example, a rod of 15 units needs 3 cuts (pieces 1, 2, 4, 8).
+\end{insightbox}

@@ -1,14 +1,58 @@
-\documentclass{article}
-\usepackage{graphicx} % Required for inserting images
+\documentclass[11pt,a4paper]{report}
 
-\title{Hundred-Puzzel-gfg}
+% ---------- Packages ----------
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing,patterns,shapes.geometric}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{hyperref}
+
+% ---------- Colours used in every diagram ----------
+\definecolor{gold1}{HTML}{F4C430}   % 1-unit piece
+\definecolor{gold2}{HTML}{F2A900}   % 2-unit piece
+\definecolor{gold4}{HTML}{D98E04}   % 4-unit piece
+\definecolor{cutred}{HTML}{D62828}
+\definecolor{empcol}{HTML}{2A6F97}
+\definecolor{ownercol}{HTML}{6C757D}
+\definecolor{okgreen}{HTML}{2E7D32}
+
+% ---------- Boxes ----------
+\newtcolorbox{questionbox}[1][]{colback=blue!4,colframe=blue!55!black,
+  fonttitle=\bfseries,title=Question,#1}
+\newtcolorbox{keybox}[1][]{colback=green!6,colframe=okgreen,
+  fonttitle=\bfseries,title=Key idea,#1}
+\newtcolorbox{insightbox}[1][]{colback=orange!7,colframe=orange!70!black,
+  fonttitle=\bfseries,title=Remember,#1}
+
+% ---------- Puzzle chapter helper ----------
+% \puzzle{Title}  -> starts a new numbered puzzle (chapter)
+\newcommand{\puzzle}[1]{\chapter{#1}}
+
+% ---------- Header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Puzzles for Interview Preparation}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\textbf{100 Puzzles for Interview Preparation}\\[2pt]
+\large Diagram-first solutions}
 \author{Kumar S}
 \date{December 2026}
 
 \begin{document}
-
 \maketitle
+\tableofcontents
 
-\section{Introduction}
+% ---------- Puzzles: one file per puzzle in puzzles/ ----------
+\input{puzzles/puzzle01}
 
 \end{document}
