@@ -1,0 +1,186 @@
+\puzzle{Find the 3 Fastest Horses Among 25}
+
+\begin{questionbox}
+There are 25 horses. You must find the \textbf{3 fastest} horses.
+A race can have \textbf{at most 5 horses}. A race tells you only the \textbf{order} of finish,
+never the actual speeds. What is the \textbf{minimum number of races}?
+\end{questionbox}
+
+\paragraph{Notation.} A horse is written \textbf{a1, a2, \dots, e5}. The letter is its group,
+the number is its rank inside that group after its first race (1 = fastest).
+Symbol $x>y$ means ``$x$ is faster than $y$''.
+
+\tikzset{cell/.style={draw,minimum size=0.95cm,font=\small\bfseries,inner sep=0pt}}
+
+%------------------------------------------------------------
+\section{Step 1: Races 1 to 5 (split into 5 groups)}
+
+Every horse must run at least once, so we start with 5 races of 5 horses.
+
+\begin{center}
+\begin{tikzpicture}
+  \foreach \k/\t in {1/fastest,5/slowest}{
+    \node[font=\scriptsize] at (\k*1.05+0.4,0.75) {\t};}
+  \draw[-{Stealth},thick] (1.6,0.5) -- (5.1,0.5);
+  \foreach \gi/\gl in {0/a,1/b,2/c,3/d,4/e}{
+    \node[font=\small\bfseries,anchor=east] at (0.55,-\gi*1.05) {Race \the\numexpr\gi+1\relax};
+    \foreach \k in {1,...,5}{
+      \ifnum\k=1
+        \node[cell,fill=gold1] at (\k*1.05+0.4,-\gi*1.05) {\gl\k};
+      \else
+        \node[cell,fill=gold1!15] at (\k*1.05+0.4,-\gi*1.05) {\gl\k};
+      \fi
+    }
+  }
+  \node[font=\small,anchor=west,empcol] at (6.9,0) {$\leftarrow$ winners};
+\end{tikzpicture}
+\end{center}
+
+Each row is sorted: $a1>a2>a3>a4>a5$, and the same for rows $b,c,d,e$.
+Different rows are \textbf{not} compared yet.
+
+%------------------------------------------------------------
+\section{Step 2: Race 6 (the 5 winners)}
+
+Race the five winners $a1,b1,c1,d1,e1$. We may rename the groups so that the result is
+$a1>b1>c1>d1>e1$ (this loses nothing, only the letters change).
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \i/\n [count=\j from 0] in {1/a1,2/b1,3/c1,4/d1,5/e1}{
+    \node[cell,fill=gold1] (w\i) at (\j*1.9,0) {\n};
+    \ifnum\i<5
+      \node[font=\large] at (\j*1.9+0.95,0) {$>$};
+    \fi
+  }
+  \node[font=\small,okgreen,align=center] at (0,-1.1) {1st of all 25\\ (confirmed)};
+  \node[font=\small,align=center] at (3.8,-1.1) {};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (-0.5,-1.9) -- (8.1,-1.9)
+    node[midway,below=5pt,font=\small]{Race 6: $a1>b1>c1>d1>e1$};
+\end{tikzpicture}
+\end{center}
+
+So \textbf{a1 is the fastest horse overall}: it beat the winners of all other groups,
+and those winners beat everyone in their own group.
+
+%------------------------------------------------------------
+\section{Step 3: Who can still be 2nd or 3rd?}
+
+For each horse, count the horses we \emph{know} are faster than it:
+\[
+\text{known faster}(g,k) = \underbrace{(k-1)}_{\text{same group, ahead of it}}
+ + \underbrace{g}_{\text{winners of earlier groups}},\qquad g=0 \text{ for group a},\ 1 \text{ for b},\dots
+\]
+A horse with \textbf{3 or more} known faster horses cannot be in the top 3. Cross it out.
+
+\begin{center}
+\begin{tikzpicture}
+  \draw[-{Stealth},thick] (1.6,0.5) -- (5.1,0.5);
+  \node[font=\scriptsize] at (1.45,0.75) {fastest};
+  \node[font=\scriptsize] at (5.25,0.75) {slowest};
+  \foreach \gi/\gl in {0/a,1/b,2/c,3/d,4/e}{
+    \node[font=\small\bfseries,anchor=east] at (0.55,-\gi*1.05) {Group \gl};
+    \foreach \k in {1,...,5}{
+      \pgfmathtruncatemacro{\c}{\gi+\k-1}
+      \ifnum\c>2
+        \node[cell,fill=ownercol!20,text=ownercol!70,dashed,draw=ownercol] (\gl\k) at (\k*1.05+0.4,-\gi*1.05) {\gl\k};
+      \else
+        \ifnum\c=0
+          \node[cell,fill=gold1,ultra thick] (\gl\k) at (\k*1.05+0.4,-\gi*1.05) {\gl\k};
+        \else
+          \node[cell,fill=green!25,draw=okgreen,very thick] (\gl\k) at (\k*1.05+0.4,-\gi*1.05) {\gl\k};
+        \fi
+      \fi
+      \node[font=\tiny,anchor=north east,inner sep=1.5pt] at (\gl\k.north east) {\c};
+    }
+  }
+  % legend
+  \node[cell,fill=gold1,minimum size=0.5cm] at (7.4,0)    {};
+  \node[anchor=west,font=\small] at (7.8,0)    {1st (done)};
+  \node[cell,fill=green!25,draw=okgreen,very thick,minimum size=0.5cm] at (7.4,-0.8) {};
+  \node[anchor=west,font=\small] at (7.8,-0.8) {candidate};
+  \node[cell,fill=ownercol!20,dashed,draw=ownercol,minimum size=0.5cm] at (7.4,-1.6) {};
+  \node[anchor=west,font=\small] at (7.8,-1.6) {out (known faster $\ge 3$)};
+  \node[anchor=west,font=\scriptsize] at (7.0,-2.5) {small number = known faster};
+\end{tikzpicture}
+\end{center}
+
+Exactly \textbf{5 candidates} remain for the two places (2nd and 3rd):
+\[
+a2,\quad a3,\quad b1,\quad b2,\quad c1 .
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \node[cell,fill=green!25,draw=okgreen,very thick] at (0,0) {a2};
+  \node[right,align=left] at (0.6,0) {2nd or 3rd};
+  \node[cell,fill=green!25,draw=okgreen,very thick] at (3.4,0) {a3};
+  \node[right,align=left] at (4.0,0) {only 3rd (a1,a2 ahead)};
+  \node[cell,fill=green!25,draw=okgreen,very thick] at (0,-1.1) {b1};
+  \node[right,align=left] at (0.6,-1.1) {2nd or 3rd};
+  \node[cell,fill=green!25,draw=okgreen,very thick] at (3.4,-1.1) {b2};
+  \node[right,align=left] at (4.0,-1.1) {only 3rd (a1,b1 ahead)};
+  \node[cell,fill=green!25,draw=okgreen,very thick] at (0,-2.2) {c1};
+  \node[right,align=left] at (0.6,-2.2) {only 3rd (a1,b1 ahead)};
+\end{tikzpicture}
+\end{center}
+
+%------------------------------------------------------------
+\section{Step 4: Race 7 (the 5 candidates)}
+
+Race $a2,a3,b1,b2,c1$ together. The \textbf{first two} finishers are the 2nd and 3rd
+fastest horses overall. The picture shows one possible result.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \n/\f [count=\j from 0] in {a2/gold2,a3/gold1,b1/green!25,c1/ownercol!20,b2/ownercol!20}{
+    \node[cell,fill=\f] at (\j*1.9,0) {\n};
+    \ifnum\j<4 \node[font=\large] at (\j*1.9+0.95,0) {$>$};\fi
+  }
+  \node[font=\small,okgreen] at (0,-0.95) {2nd};
+  \node[font=\small,okgreen] at (1.9,-0.95) {3rd};
+  \node[font=\small,ownercol] at (5.7,-0.95) {not in top 3};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (-0.5,-1.4) -- (8.1,-1.4)
+    node[midway,below=5pt,font=\small]{Race 7 result (example)};
+\end{tikzpicture}
+\end{center}
+
+With this example the top 3 are $a1,\ a2,\ a3$. With any other result we read the first two
+horses of race 7 in the same way.
+
+%------------------------------------------------------------
+\section{Race count}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  blk/.style={draw,rounded corners,minimum height=0.9cm,align=center,font=\small,thick}]
+  \node[blk,fill=gold1!50,minimum width=3.6cm] (r5) at (0,0) {Races 1--5\\ 5 groups};
+  \node[blk,fill=gold2!50,minimum width=2.6cm,right=0.6cm of r5] (r6) {Race 6\\ 5 winners};
+  \node[blk,fill=gold4!50,minimum width=2.6cm,right=0.6cm of r6] (r7) {Race 7\\ 5 candidates};
+  \node[blk,fill=green!20,draw=okgreen,minimum width=2.6cm,right=0.6cm of r7] (ans) {Top 3\\ found};
+  \draw[-{Stealth},thick] (r5) -- (r6);
+  \draw[-{Stealth},thick] (r6) -- (r7);
+  \draw[-{Stealth},thick] (r7) -- (ans);
+\end{tikzpicture}
+\end{center}
+
+\section{Sanity checks}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Count of horses:} $1$ (a1) $+\,5$ candidates $+\,19$ out $=25$. Check passed.
+  \item \textbf{Candidates fit one race:} exactly 5, the maximum allowed. Check passed.
+  \item \textbf{Different outcome of race 6:} the grid is the same after renaming groups,
+        so the argument holds. Check passed.
+  \item \textbf{Why not fewer than 7?} Every horse must run, which needs 5 races, and these
+        compare no horses across groups. You still need to rank the groups and then settle
+        2nd and 3rd. This is the standard accepted answer; I did not do a full formal proof here.
+\end{itemize}
+
+\begin{keybox}
+5 group races $+$ 1 race of winners $+$ 1 race of the 5 candidates
+$\Rightarrow$ \textbf{7 races}.
+\end{keybox}
+
+\begin{insightbox}
+Rule used: a horse with $\ge 3$ known faster horses can never be in the top 3.
+Draw the $5\times5$ grid, count known faster horses, cross out. 5 candidates remain.
+\end{insightbox}
