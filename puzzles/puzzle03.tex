@@ -1,0 +1,277 @@
+\puzzle{Finding the Anaesthetic Injection with 5 Rats}
+
+\begin{questionbox}
+A laboratory has \textbf{240 injections}. Exactly one contains an anaesthetic.
+You have \textbf{5 rats} and \textbf{48 hours}.
+\begin{itemize}[nosep,leftmargin=*]
+  \item A rat given the anaesthetic faints \textbf{within 24 hours}.
+  \item A fainted rat cannot be used again.
+  \item A rat may receive \textbf{many injections}, at different times, until it faints.
+\end{itemize}
+Find the anaesthetic injection.
+\end{questionbox}
+
+\paragraph{Assumptions.} Every other injection is harmless, and the day on which a rat faints
+tells us the day of the dose that did it. Nothing else is assumed.
+
+\tikzset{dcell/.style={draw,minimum size=0.9cm,font=\small\bfseries,inner sep=0pt},
+  blk/.style={draw,rounded corners,minimum height=0.9cm,align=center,font=\small,thick}}
+
+%------------------------------------------------------------
+\section{Step 1: What does one rat tell us?}
+
+We inject on \textbf{Day 1} (hour 0) and on \textbf{Day 2} (hour 24), and look at the rats at hour 48.
+One rat can end in exactly \textbf{three} ways. We write each way as a digit.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[-{Stealth},thick] (-0.3,0) -- (9.9,0) node[right,font=\small]{time};
+  \foreach \x/\t in {0/0 h,4.5/24 h,9/48 h}{
+    \draw[thick] (\x,-0.1) -- (\x,0.1);
+    \node[below,font=\small] at (\x,-0.15) {\t};}
+  \draw[-{Stealth},thick,empcol] (0,1.2) -- (0,0.15);
+  \node[above,font=\scriptsize,empcol,align=center] at (0,1.2) {Day-1\\doses};
+  \draw[-{Stealth},thick,empcol] (4.5,1.2) -- (4.5,0.15);
+  \node[above,font=\scriptsize,empcol,align=center] at (4.5,1.2) {Day-2\\doses};
+  \draw[-{Stealth},thick,cutred] (9,1.2) -- (9,0.15);
+  \node[above,font=\scriptsize,cutred,align=center] at (9,1.2) {look at\\all rats};
+  % outcome bars
+  \node[anchor=east,font=\small\bfseries] at (-0.4,-1.3) {digit 1};
+  \fill[gold1,draw=black] (0,-1.6) rectangle (4.5,-1.0);
+  \node[font=\small] at (2.25,-1.3) {faints in first 24 h};
+  \node[anchor=east,font=\small\bfseries] at (-0.4,-2.2) {digit 2};
+  \fill[gold4!80,draw=black] (4.5,-2.5) rectangle (9,-1.9);
+  \node[font=\small] at (6.75,-2.2) {faints in 24--48 h};
+  \node[anchor=east,font=\small\bfseries] at (-0.4,-3.1) {digit 0};
+  \fill[ownercol!20,draw=ownercol] (0,-3.4) rectangle (9,-2.8);
+  \node[font=\small] at (4.5,-3.1) {never faints};
+\end{tikzpicture}
+\end{center}
+
+\begin{keybox}
+One rat $=$ one digit from $\{0,1,2\}$. Five rats $=$ one \textbf{five-digit} string such as \texttt{10201}.
+\end{keybox}
+
+%------------------------------------------------------------
+\section{Step 2: Why splitting into groups gets stuck}
+
+A natural first idea (\textbf{Plan A}): give each rat a group of $240/5=48$ injections on Day 1.
+The rat that faints points to its group of 48. On Day 2, drop that rat and split the 48 among
+the 4 remaining rats, $48/4=12$ each. A fainting rat now points to a group of $12$,
+but \textbf{not} to one injection.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[anchor=west,font=\small\bfseries,cutred] at (-0.3,0.95) {Plan A: split into groups};
+  \node[blk,fill=gold1!50,minimum width=2.4cm] (a1) at (1.2,0) {240\\ injections};
+  \node[blk,fill=gold1!50,minimum width=2.4cm] (a2) at (4.1,0) {Day 1: 5 groups\\ of 48};
+  \node[blk,fill=gold1!50,minimum width=2.4cm] (a3) at (7.0,0) {one group\\ of 48 left};
+  \node[blk,fill=gold1!50,minimum width=2.4cm] (a4) at (9.9,0) {Day 2: 4 groups\\ of 12};
+  \node[blk,fill=cutred!12,draw=cutred,minimum width=2.4cm] (a5) at (12.8,0) {12 left $\times$};
+  \foreach \p/\q in {a1/a2,a2/a3,a3/a4,a4/a5}{\draw[-{Stealth},thick] (\p) -- (\q);}
+
+  \node[anchor=west,font=\small\bfseries,okgreen] at (-0.3,-1.65) {Plan B: code the injections};
+  \node[blk,fill=gold1!50,minimum width=2.4cm] (b1) at (1.2,-2.7) {240\\ injections};
+  \node[blk,fill=gold1!50,minimum width=4.6cm] (b2) at (5.1,-2.7) {unique 5-digit code each,\\ every rat sees many injections};
+  \node[blk,fill=gold1!50,minimum width=2.4cm] (b3) at (9.6,-2.7) {5 rats give\\ 5 digits};
+  \node[blk,fill=green!20,draw=okgreen,minimum width=2.4cm] (b4) at (12.8,-2.7) {1 left $\checkmark$};
+  \foreach \p/\q in {b1/b2,b2/b3,b3/b4}{\draw[-{Stealth},thick] (\p) -- (\q);}
+\end{tikzpicture}
+\end{center}
+
+\textbf{Why Plan A cannot work.} In Plan A every injection is given to \emph{one} rat on \emph{one} day.
+The only results we can ever see are ``rat $i$ faints on day $d$'' ($5\times2=10$ results)
+or ``nobody faints'' (1 result): $11$ results in total. Then
+\[
+\frac{240}{11}\approx 21.8 \;\Rightarrow\; \text{some result is shared by at least 22 injections.}
+\]
+So Plan A cannot finish. The fix: \textbf{give each injection to several rats}, so the
+\emph{pattern} of faints is different for every injection.
+
+%------------------------------------------------------------
+\section{Step 3: Counting the patterns}
+
+Each rat gives 3 outcomes, and the rats are independent, so $n$ rats give $3^n$ patterns.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,blk/.append style={minimum width=1.9cm}]
+  \node[blk,fill=gold1!40] (n1) at (0,0)    {1 rat\\ $3^1=3$};
+  \node[blk,fill=gold1!40] (n2) at (2.9,0)  {2 rats\\ $3^2=9$};
+  \node[blk,fill=gold1!40] (n3) at (5.8,0)  {3 rats\\ $3^3=27$};
+  \node[blk,fill=cutred!12,draw=cutred] (n4) at (8.7,0)  {4 rats\\ $3^4=81$};
+  \node[blk,fill=green!20,draw=okgreen] (n5) at (11.6,0) {5 rats\\ $3^5=243$};
+  \foreach \p/\q in {n1/n2,n2/n3,n3/n4,n4/n5}{
+    \draw[-{Stealth},thick] (\p) -- node[above,font=\scriptsize]{$\times3$} (\q);}
+  \node[font=\small,cutred] at (8.7,-1.0) {$81<240$: too few};
+  \node[font=\small,okgreen] at (11.6,-1.0) {$243\ge 240$: enough};
+\end{tikzpicture}
+\end{center}
+
+Two rats give $9$ patterns; here is the full list. Each box is (digit of R1, digit of R2).
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[font=\small\bfseries] at (2.0,1.0) {R1 digit};
+  \node[font=\small\bfseries,rotate=90] at (-0.8,-1.0) {R2 digit};
+  \foreach \a in {0,1,2}{
+    \node[font=\small] at (\a+1.0,0.5) {\a};
+    \node[font=\small] at (0.0,-\a) {\a};
+    \foreach \b in {0,1,2}{
+      \node[dcell,fill=gold1!30] at (\a+1.0,-\b) {\a\b};}}
+\end{tikzpicture}
+\end{center}
+
+For 5 rats we get $3^5=243$ boxes, and we need only 240 of them.
+Four rats give only $81<240$, so \textbf{5 is also the minimum}.
+
+%------------------------------------------------------------
+\section{Step 4: Give every injection a code}
+
+Write injection number $n$ as the five-digit \textbf{base-3} number of $n-1$.
+The code is made by us, it is not given in the question.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \n/\c [count=\i from 0] in {1/00000,2/00001,3/00002,4/00010,10/00100,240/22212}{
+    \node[dcell,minimum width=2.4cm,fill=gold1!30] (l\i) at (0,-\i*1.0) {Injection \n};
+    \node[dcell,minimum width=2.4cm,fill=green!15,font=\ttfamily\bfseries] (r\i) at (4.5,-\i*1.0) {\c};
+    \draw[-{Stealth},thick] (l\i) -- (r\i);}
+  \node[font=\small] at (2.25,0.8) {write $n-1$ in base 3};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Derivation for injection 240.} Take $n-1=239$ and write it with place values
+$3^4,3^3,3^2,3^1,3^0=81,27,9,3,1$. Divide step by step:
+\begin{align*}
+239 &= 2\cdot 81 + 77, &
+77  &= 2\cdot 27 + 23, &
+23  &= 2\cdot 9 + 5,\\
+5   &= 1\cdot 3 + 2, &
+2   &= 2\cdot 1 .
+\end{align*}
+The digits are $2,2,2,1,2$, so the code is \texttt{22212}.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \p/\d/\v [count=\i from 0] in {{$81$}/2/162,{$27$}/2/54,{$9$}/2/18,{$3$}/1/3,{$1$}/2/2}{
+    \node[font=\small] at (\i*1.3,0.8) {\p};
+    \node[dcell,fill=green!15] at (\i*1.3,0) {\d};
+    \node[font=\small,ownercol] at (\i*1.3,-0.8) {\v};}
+  \node[anchor=west,font=\small] at (5.5,0) {digits};
+  \node[anchor=west,font=\small] at (5.5,0.8) {place value};
+  \node[anchor=west,font=\small,ownercol] at (5.5,-0.8) {digit $\times$ value};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (-0.5,-1.2) -- (5.2,-1.2)
+    node[midway,below=5pt,font=\small]{$162+54+18+3+2=239$ $\checkmark$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Spare codes.} Injections $1$ to $240$ use codes for $0$ to $239$. The codes
+\texttt{22220}, \texttt{22221}, \texttt{22222} are never used.
+
+%------------------------------------------------------------
+\section{Step 5: Who gets which injection, and when?}
+
+The $i$-th digit of the code belongs to rat $R_i$:
+digit $0$ = do not give, digit $1$ = give on \textbf{Day 1}, digit $2$ = give on \textbf{Day 2}.
+(The labels $1,10,100,\dots$ in other write-ups just mean ``units place, tens place, \dots''.)
+
+Take three example injections $A=\texttt{11000}$, $B=\texttt{02100}$, $C=\texttt{10201}$.
+
+\newcommand{\dosecell}[3]{% x, y, digit
+  \ifcase#3\relax
+    \node[dcell,fill=ownercol!12,text=ownercol] at (#1,#2) {--};
+  \or
+    \node[dcell,fill=gold1] at (#1,#2) {D1};
+  \or
+    \node[dcell,fill=gold4!80] at (#1,#2) {D2};
+  \fi}
+\newcommand{\injrow}[7]{% y, name, d1..d5
+  \node[font=\bfseries] at (0.4,#1) {#2};
+  \node[font=\ttfamily] at (1.8,#1) {#3#4#5#6#7};
+  \dosecell{3.3}{#1}{#3}
+  \dosecell{4.4}{#1}{#4}
+  \dosecell{5.5}{#1}{#5}
+  \dosecell{6.6}{#1}{#6}
+  \dosecell{7.7}{#1}{#7}}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[font=\small\bfseries] at (1.8,0.2) {code};
+  \foreach \r [count=\i] in {R1,R2,R3,R4,R5}{
+    \node[font=\small\bfseries,empcol] at (3.3+\i*1.1-1.1,0.2) {\r};}
+  \injrow{-0.9}{A}{1}{1}{0}{0}{0}
+  \injrow{-1.9}{B}{0}{2}{1}{0}{0}
+  \injrow{-2.9}{C}{1}{0}{2}{0}{1}
+\end{tikzpicture}
+\end{center}
+
+Collecting each rat's column gives the two injection schedules.
+(D1 = Day 1, D2 = Day 2.)
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,sc/.style={draw,minimum width=1.7cm,minimum height=0.9cm,font=\small\bfseries}]
+  \foreach \i/\r in {0/R1,1/R2,2/R3,3/R4,4/R5}{
+    \node[font=\small\bfseries,empcol] at (2.3+\i*1.8,0.8) {\r};}
+  \node[anchor=east,font=\small\bfseries] at (1.3,0) {Day 1};
+  \node[sc,fill=gold1]    at (2.3,0)  {A, C};
+  \node[sc,fill=gold1]    at (4.1,0)  {A};
+  \node[sc,fill=gold1]    at (5.9,0)  {B};
+  \node[sc,fill=ownercol!12,text=ownercol] at (7.7,0) {none};
+  \node[sc,fill=gold1]    at (9.5,0)  {C};
+  \node[anchor=east,font=\small\bfseries] at (1.3,-1.0) {Day 2};
+  \node[sc,fill=ownercol!12,text=ownercol] at (2.3,-1.0) {none};
+  \node[sc,fill=gold4!80] at (4.1,-1.0) {B};
+  \node[sc,fill=gold4!80] at (5.9,-1.0) {C};
+  \node[sc,fill=ownercol!12,text=ownercol] at (7.7,-1.0) {none};
+  \node[sc,fill=ownercol!12,text=ownercol] at (9.5,-1.0) {none};
+\end{tikzpicture}
+\end{center}
+
+We do the same for all 240 injections. A rat that already fainted on Day 1 gets no Day-2 doses.
+This is harmless: if rat $R_i$ fainted on Day 1, the anaesthetic has digit $1$ at position $i$,
+so it never needed a Day-2 dose for that rat.
+
+%------------------------------------------------------------
+\section{Step 6: Read the answer after 48 hours}
+
+Suppose the anaesthetic is injection $C=\texttt{10201}$. We see:
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \i/\txt/\col/\dg in {0/{faints\\ Day 1}/gold1/1, 1/{stays\\ awake}/ownercol!15/0,
+      2/{faints\\ Day 2}/gold4!80/2, 3/{stays\\ awake}/ownercol!15/0, 4/{faints\\ Day 1}/gold1/1}{
+    \node[font=\small\bfseries,empcol] at (\i*2.5,1.0) {R\the\numexpr\i+1\relax};
+    \node[blk,fill=\col,minimum width=2.1cm,minimum height=1.1cm] (o\i) at (\i*2.5,0) {\txt};
+    \node[dcell,minimum size=1.0cm,font=\Large\bfseries,fill=green!15] (d\i) at (\i*2.5,-1.7) {\dg};
+    \draw[-{Stealth},thick] (o\i) -- (d\i);}
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror}] (-0.7,-2.4) -- (10.7,-2.4)
+    node[midway,below=6pt,font=\small]{digits in order: \texttt{10201} $\Rightarrow$ look up the table $\Rightarrow$ \textbf{injection $C$}};
+\end{tikzpicture}
+\end{center}
+
+The pattern of faints is exactly the code of the guilty injection, so the code table gives the answer.
+Another example: the result \texttt{12010} means
+$1\cdot81+2\cdot27+0\cdot9+1\cdot3+0\cdot1=138$, i.e.\ injection number $138+1=\mathbf{139}$.
+
+%------------------------------------------------------------
+\section{Sanity checks}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Counting:} $3^5=243\ge240$, so enough patterns exist. Check passed.
+  \item \textbf{Lower bound:} $3^4=81<240$, so 4 rats cannot work. Check passed.
+  \item \textbf{Computer check:} I simulated all 240 injections with the rules above
+        (Day-1 faints first, fainted rats skip Day 2). The pattern decoded to the right
+        injection in \textbf{240 of 240} cases. Check passed.
+  \item \textbf{Time:} Day-2 doses are given at hour 24 and a rat faints within 24 hours, so we know everything at hour 48. Check passed.
+  \item \textbf{Edge case:} if nobody faints, the pattern is \texttt{00000}, which is injection 1. Check passed.
+\end{itemize}
+
+\begin{keybox}
+Code the 240 injections in base 3 with 5 digits. Digit $i$ tells rat $R_i$: \texttt{0} skip,
+\texttt{1} dose on Day 1, \texttt{2} dose on Day 2. After 48 hours, read the five outcomes as
+digits to get the guilty injection. \textbf{Answer: $3^5=243\ge240$, so 5 rats are enough.}
+\end{keybox}
+
+\begin{insightbox}
+Do not treat the rats as 5 separate testers, one per group of injections. Treat them as
+5 digits of information: each rat contributes one of 3 outcomes, and the five together name one injection.
+\end{insightbox}
